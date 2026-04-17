@@ -18,6 +18,11 @@ $profileSuccess = '';
 $passwordError = '';
 $passwordSuccess = '';
 
+// Show success message after redirect
+if (isset($_GET['updated'])) {
+    $profileSuccess = 'Profile updated successfully';
+}
+
 // Handle profile update
 if (isset($_POST['action']) && $_POST['action'] === 'update_profile') {
     $name = sanitize($_POST['name'] ?? '');
@@ -42,8 +47,8 @@ if (isset($_POST['action']) && $_POST['action'] === 'update_profile') {
             if ($stmt->execute()) {
                 $_SESSION['user_name'] = $name;
                 $_SESSION['user_email'] = $email;
-                $profileSuccess = 'Profile updated successfully';
-                $user = getCurrentUser(); // Refresh user data
+                header("Location: settings.php?updated=1");
+                exit;
             } else {
                 $profileError = 'Failed to update profile';
             }
