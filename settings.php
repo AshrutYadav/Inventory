@@ -191,7 +191,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'delete_account') {
                         <div class="user-avatar"><?php echo strtoupper(substr($user['name'], 0, 1)); ?></div>
                         <div class="user-info">
                             <div class="user-name"><?php echo htmlspecialchars($user['name']); ?></div>
-                            <div class="user-role">Admin</div>
+                            <div class="user-role"><?php echo htmlspecialchars($user['name']); ?></div>
                         </div>
                     </div>
                 </div>

@@ -129,15 +129,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .input-icon input {
             padding-left: 40px;
         }
-        .forgot-link {
-            float: right;
-            color: #0d6efd;
-            font-size: 13px;
-            text-decoration: none;
-        }
-        .forgot-link:hover {
-            text-decoration: underline;
-        }
         .btn-primary {
             width: 100%;
             padding: 14px;
@@ -206,7 +197,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <a href="#" class="forgot-link">Forgot?</a>
                     <div class="input-icon">
                         <span class="icon">🔒</span>
                         <input type="password" id="password" name="password" class="form-control"
