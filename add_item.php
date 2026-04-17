@@ -62,7 +62,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $categories = ['Accessories', 'Electronics', 'Home', 'Health', 'Beauty'];
-$locations = ['Warehouse A', 'Warehouse B', 'Storefront', 'Aisle 1', 'Aisle 2', 'Aisle 3', 'Aisle 4'];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -305,14 +304,9 @@ $locations = ['Warehouse A', 'Warehouse B', 'Storefront', 'Aisle 1', 'Aisle 2', 
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="location">Warehouse Location</label>
-                                    <select id="location" name="location">
-                                        <option value="">Select Warehouse</option>
-                                        <?php foreach ($locations as $loc): ?>
-                                            <option value="<?php echo $loc; ?>" <?php echo (($_POST['location'] ?? '') === $loc) ? 'selected' : ''; ?>>
-                                                <?php echo $loc; ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
+                                    <input type="text" id="location" name="location"
+                                           placeholder="e.g., Warehouse A, Aisle 4, Bin B"
+                                           value="<?php echo htmlspecialchars($_POST['location'] ?? ''); ?>">
                                 </div>
 
                                 <div class="form-group">
