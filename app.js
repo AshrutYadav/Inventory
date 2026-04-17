@@ -159,50 +159,44 @@ function renderInventoryTable(items, tbody) {
     }
 
     tbody.innerHTML = items.map(item => {
-        const stockStatus = item.current_stock < item.threshold ? 'danger' :
-                           item.current_stock < item.threshold * 1.5 ? 'warning' : 'success';
-        const stockLabel = item.current_stock < item.threshold ? 'Low Stock' :
-                          item.current_stock < item.threshold * 1.5 ? 'Running Low' : 'In Stock';
+        const isLow = item.current_stock < item.threshold;
+        const stockStatusClass = item.current_stock === 0 ? 'danger' : (isLow ? 'warning' : 'success');
+        const stockStatusText = item.current_stock === 0 ? 'Out of Stock' : (isLow ? 'Low Stock' : 'In Stock');
 
         return `
             <tr onclick="openItemDetails(${item.id})" style="cursor: pointer;">
                 <td>
                     <div class="table-item">
-                        <img src="${item.image_path || 'assets/placeholder.png'}"
+                        <img src="${item.image_path || 'assets/placeholder.svg'}"
                              alt="${escapeHtml(item.name)}"
                              class="table-item-img"
-                             onerror="this.src='assets/placeholder.png'">
+                             onerror="this.onerror=null; this.src='assets/placeholder.svg'"
+                             style="width: 40px; height: 40px; border-radius: 6px;">
                         <div>
-                            <div class="table-item-name">${escapeHtml(item.name)}</div>
+                            <div class="table-item-name" style="font-size: 14px;">${escapeHtml(item.name)}</div>
+                            <div class="table-item-sku" style="font-size: 12px; margin-top: 2px;">🔖 ${escapeHtml(item.sku_id)}</div>
                         </div>
                     </div>
                 </td>
-                <td>${escapeHtml(item.sku_id)}</td>
-                <td>${escapeHtml(item.category)}</td>
-                <td>${escapeHtml(item.location) || '—'}</td>
+                <td><span class="category-badge">${escapeHtml(item.category)}</span></td>
+                <td style="font-weight: 500; font-size: 14px;">${escapeHtml(item.location) || '—'}</td>
                 <td>
                     <div class="price-display">
-                        <span class="price-sell">₹${parseFloat(item.sell_price).toFixed(2)}</span>
-                        <span class="price-buy">₹${parseFloat(item.buy_price).toFixed(2)}</span>
+                        <span class="price-sell" style="font-size: 14px;">$${parseFloat(item.sell_price).toFixed(2)}</span>
                     </div>
+                </td>
+                <td style="font-weight: 500; font-size: 14px;">
+                    ${item.current_stock} pcs
                 </td>
                 <td>
-                    <div style="font-weight: 700; color: ${item.current_stock < item.threshold ? 'var(--danger-color)' : 'var(--text-primary)'}">
-                        ${item.current_stock}
-                    </div>
-                    <div style="font-size: 11px; color: var(--text-muted);">Min: ${item.threshold}</div>
+                    <span class="stock-badge ${stockStatusClass}">
+                        ${stockStatusText}
+                    </span>
                 </td>
                 <td onclick="event.stopPropagation()">
-                    <div class="table-actions">
-                        <button class="btn-icon success" onclick="openRestockModal(${item.id})" title="Restock">
-                            ➕
-                        </button>
-                        <button class="btn-icon" onclick="openItemDetails(${item.id})" title="View Details">
-                            👁️
-                        </button>
-                        <button class="btn-icon danger" onclick="sellItem(${item.id})" title="Sell/Remove">
-                            🛒
-                        </button>
+                    <div style="color: #ccc; cursor: pointer; display: flex; gap: 8px;">
+                         <button class="btn-icon" onclick="openRestockModal(${item.id})" style="background: none; padding: 0; width: auto; height: auto;" title="Restock">➕</button>
+                         <button class="btn-icon danger" onclick="sellItem(${item.id})" style="background: none; padding: 0; width: auto; height: auto;" title="Sell/Remove">🛒</button>
                     </div>
                 </td>
             </tr>
@@ -267,56 +261,48 @@ async function openItemDetails(itemId) {
             const profit = item.sell_price - item.buy_price;
             const profitPercent = item.buy_price > 0 ? ((profit / item.buy_price) * 100) : 0;
 
+            const isLow = item.current_stock < item.threshold;
+            const stockStatusClass = item.current_stock === 0 ? 'danger' : (isLow ? 'warning' : 'success');
+            const stockStatusText = item.current_stock === 0 ? 'Out of Stock' : (isLow ? 'Low Stock' : 'In Stock');
+
             panelBody.innerHTML = `
-                <img src="${item.image_path || 'assets/placeholder.png'}"
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+                    <div>
+                        <h2 style="font-size: 24px; font-weight: 600; margin-bottom: 8px;">${escapeHtml(item.name)}</h2>
+                        <div style="font-size: 28px; font-weight: 700; margin-bottom: 16px;">$${parseFloat(item.sell_price).toFixed(2)}</div>
+                        <div style="display: flex; gap: 8px;">
+                            <span class="category-badge">${escapeHtml(item.category)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <img src="${item.image_path || 'assets/placeholder.svg'}"
                      alt="${escapeHtml(item.name)}"
                      class="side-panel-image"
-                     onerror="this.src='assets/placeholder.png'">
+                     style="background: transparent; object-fit: contain; padding: 20px;"
+                     onerror="this.onerror=null; this.src='assets/placeholder.svg'">
+                
+                <hr style="border: none; border-top: 1px solid #f1f3f5; margin: 24px 0;">
 
-                <h2 style="font-size: 20px; margin-bottom: 8px;">${escapeHtml(item.name)}</h2>
-                <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px;">
-                    ${escapeHtml(item.description) || 'No description available'}
-                </p>
+                <div style="display: grid; grid-template-columns: 120px 1fr; gap: 16px; font-size: 14px;">
+                    <div style="color: var(--text-secondary);">Serial Number</div>
+                    <div style="font-weight: 500;">${escapeHtml(item.sku_id)}</div>
+                    
+                    <div style="color: var(--text-secondary);">Location</div>
+                    <div style="font-weight: 500;">📍 ${escapeHtml(item.location) || '—'}</div>
 
-                <div class="detail-row">
-                    <span class="detail-label">SKU</span>
-                    <span class="detail-value">${escapeHtml(item.sku_id)}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Category</span>
-                    <span class="detail-value">${escapeHtml(item.category)}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Location</span>
-                    <span class="detail-value">${escapeHtml(item.location) || '—'}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Buy Price</span>
-                    <span class="detail-value">₹${parseFloat(item.buy_price).toFixed(2)}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Sell Price</span>
-                    <span class="detail-value">₹${parseFloat(item.sell_price).toFixed(2)}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Profit Margin</span>
-                    <span class="detail-value ${profit < 0 ? 'danger' : ''}">
-                        ₹${profit.toFixed(2)} (${profitPercent.toFixed(1)}%)
-                    </span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Current Stock</span>
-                    <span class="detail-value ${item.current_stock < item.threshold ? 'danger' : ''}">
-                        ${item.current_stock} units
-                    </span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Reorder Threshold</span>
-                    <span class="detail-value">${item.threshold} units</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Created</span>
-                    <span class="detail-value">${new Date(item.created_at).toLocaleDateString()}</span>
+                    <div style="color: var(--text-secondary);">Condition</div>
+                    <div style="font-weight: 500; display: flex; align-items: center; gap: 6px;">
+                        <span style="width: 8px; height: 8px; background: #16a34a; border-radius: 50%; display: inline-block;"></span> New
+                    </div>
+
+                    <div style="color: var(--text-secondary);">Stock</div>
+                    <div style="font-weight: 600; color: ${item.current_stock === 0 ? '#dc2626' : '#16a34a'};">
+                        ${item.current_stock} pcs <span style="font-weight: 400; opacity: 0.8;">(${stockStatusText})</span>
+                    </div>
+
+                    <div style="color: var(--text-secondary);">Supplier</div>
+                    <div style="font-weight: 500;">Internal Supply</div>
                 </div>
             `;
 

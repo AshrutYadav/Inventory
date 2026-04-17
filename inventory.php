@@ -7,6 +7,7 @@
 require_once 'config.php';
 requireLogin();
 
+$user = getCurrentUser();
 $userId = getCurrentUserId();
 $conn = getDbConnection();
 
@@ -185,96 +186,68 @@ $categories = ['Accessories', 'Electronics', 'Home', 'Health', 'Beauty'];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventory - <?php echo APP_NAME; ?></title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="app-container">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="sidebar-logo">SA</div>
-                <div class="sidebar-brand">
-                    <h1><?php echo APP_NAME; ?></h1>
-                    <span>Inventory Hub</span>
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <div class="top-nav-logo">
+                <div class="icon">S</div>
+                <span>SmartInventory</span>
+            </div>
+            
+            <div class="top-nav-search">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="Search for product, SKU..." id="searchInput">
+            </div>
+
+            <div class="top-nav-actions">
+                <div class="nav-links">
+                    <a href="dashboard.php" class="nav-item">Dashboard</a>
+                    <a href="inventory.php" class="nav-item active">Inventory</a>
+                    <a href="settings.php" class="nav-item">Settings</a>
+                </div>
+                <div style="display: flex; gap: 16px; align-items: center; border-left: 1px solid #eee; padding-left: 16px;">
+                    <a href="add_item.php" class="btn-add-item">+ Add Item</a>
+                    <div class="user-menu" onclick="window.location.href='settings.php'">
+                        <span style="font-size: 18px; color: #666; margin-right: 8px;">🔔</span>
+                        <div class="user-avatar"><?php echo strtoupper(substr($user['name'], 0, 1)); ?></div>
+                        <div class="user-name"><?php echo htmlspecialchars($user['name']); ?></div>
+                    </div>
                 </div>
             </div>
-
-            <nav class="sidebar-nav">
-                <a href="dashboard.php" class="nav-item">
-                    <span class="icon">📊</span>
-                    <span>Dashboard</span>
-                </a>
-                <a href="inventory.php" class="nav-item active">
-                    <span class="icon">📦</span>
-                    <span>Inventory</span>
-                </a>
-                <a href="settings.php" class="nav-item">
-                    <span class="icon">⚙️</span>
-                    <span>Settings</span>
-                </a>
-            </nav>
-
-            <div class="sidebar-footer">
-                <a href="add_item.php" class="btn-add-item">
-                    <span>+</span> Add New Item
-                </a>
-            </div>
-        </aside>
+        </nav>
 
         <!-- Main Content -->
         <main class="main-content">
-            <!-- Header -->
-            <header class="header">
-                <div class="search-bar">
-                    <span class="search-icon">🔍</span>
-                    <input type="text" placeholder="Search inventory..." id="searchInput">
-                </div>
-
-                <div class="header-actions">
-                    <button class="header-btn">🔔</button>
-                    <button class="header-btn">❓</button>
-                    <div class="user-menu" onclick="window.location.href='settings.php'">
-                        <div class="user-avatar"><?php echo strtoupper(substr($user['name'], 0, 1)); ?></div>
-                        <div class="user-info">
-                            <div class="user-name"><?php echo htmlspecialchars($user['name']); ?></div>
-                            <div class="user-role"><?php echo htmlspecialchars($user['name']); ?></div>
-                        </div>
-                    </div>
-                </div>
-            </header>
 
             <!-- Page Content -->
             <div class="page-content">
-                <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <h1 class="page-title">Master Inventory</h1>
-                        <p class="page-subtitle">Manage and track all stock items across locations.</p>
+                <!-- Filters -->
+                <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 24px;">
+                    <div class="filter-group">
+                        <select class="filter-select" id="categoryFilter" style="border: none; font-weight: 500; font-size: 14px;">
+                            <option value="all">Category ⌄</option>
+                            <?php foreach ($categories as $cat): ?>
+                                <option value="<?php echo $cat; ?>"><?php echo $cat; ?></option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
-                    <a href="add_item.php" class="btn btn-primary">+ Add New Item</a>
+
+                    <div class="filter-group">
+                        <select class="filter-select" id="stockStatusFilter" style="border: none; font-weight: 500; font-size: 14px;">
+                            <option value="all">Status: All ⌄</option>
+                            <option value="low">Low Stock</option>
+                            <option value="sufficient">Sufficient Stock</option>
+                        </select>
+                    </div>
+                    
+                    <div style="flex:1;"></div>
+                    <button class="btn btn-secondary" style="border:none; color: var(--primary-color);">Clear Filters</button>
                 </div>
 
-                <!-- Filters -->
                 <div class="table-container">
-                    <div class="table-filters">
-                        <div class="filter-group">
-                            <label class="filter-label">Category</label>
-                            <select class="filter-select" id="categoryFilter">
-                                <option value="all">All Categories</option>
-                                <?php foreach ($categories as $cat): ?>
-                                    <option value="<?php echo $cat; ?>"><?php echo $cat; ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-
-                        <div class="filter-group">
-                            <label class="filter-label">Stock Status</label>
-                            <select class="filter-select" id="stockStatusFilter">
-                                <option value="all">All Statuses</option>
-                                <option value="low">Low Stock</option>
-                                <option value="sufficient">Sufficient Stock</option>
-                            </select>
-                        </div>
-                    </div>
 
                     <!-- Table -->
                     <table class="data-table">

@@ -57,66 +57,46 @@ $stmt->close();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - <?php echo APP_NAME; ?></title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="app-container">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="sidebar-logo">SA</div>
-                <div class="sidebar-brand">
-                    <h1><?php echo APP_NAME; ?></h1>
-                    <span>Inventory Hub</span>
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <div class="top-nav-logo">
+                <div class="icon">S</div>
+                <span>SmartInventory</span>
+            </div>
+            
+            <div class="top-nav-search">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="Search inventory, SKUs, or orders..." id="globalSearch">
+            </div>
+
+            <div class="top-nav-actions">
+                <div class="nav-links">
+                    <a href="dashboard.php" class="nav-item active">Dashboard</a>
+                    <a href="inventory.php" class="nav-item">Inventory</a>
+                    <a href="settings.php" class="nav-item">Settings</a>
+                </div>
+                <div style="display: flex; gap: 16px; align-items: center; border-left: 1px solid #eee; padding-left: 16px;">
+                    <a href="add_item.php" class="btn-add-item">+ Add Item</a>
+                    <div class="user-menu" onclick="window.location.href='settings.php'">
+                        <div style="position: relative; margin-right: 8px;">
+                            <span style="font-size: 18px; color: #666;">🔔</span>
+                            <?php if(count($lowStockItems) > 0): ?>
+                            <span style="position: absolute; top: 0; right: 0; width: 8px; height: 8px; background: var(--danger-color); border-radius: 50%;"></span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="user-avatar"><?php echo strtoupper(substr($user['name'], 0, 1)); ?></div>
+                        <div class="user-name"><?php echo htmlspecialchars($user['name']); ?></div>
+                    </div>
                 </div>
             </div>
-
-            <nav class="sidebar-nav">
-                <a href="dashboard.php" class="nav-item active">
-                    <span class="icon">📊</span>
-                    <span>Dashboard</span>
-                </a>
-                <a href="inventory.php" class="nav-item">
-                    <span class="icon">📦</span>
-                    <span>Inventory</span>
-                </a>
-                <a href="settings.php" class="nav-item">
-                    <span class="icon">⚙️</span>
-                    <span>Settings</span>
-                </a>
-            </nav>
-
-            <div class="sidebar-footer">
-                <a href="add_item.php" class="btn-add-item">
-                    <span>+</span> Add New Item
-                </a>
-            </div>
-        </aside>
+        </nav>
 
         <!-- Main Content -->
         <main class="main-content">
-            <!-- Header -->
-            <header class="header">
-                <div class="search-bar">
-                    <span class="search-icon">🔍</span>
-                    <input type="text" placeholder="Search inventory, SKUs, or orders..." id="globalSearch">
-                </div>
-
-                <div class="header-actions">
-                    <button class="header-btn">
-                        🔔
-                        <span class="badge"><?php echo count($lowStockItems); ?></span>
-                    </button>
-                    <button class="header-btn">❓</button>
-                    <div class="user-menu" onclick="window.location.href='settings.php'">
-                        <div class="user-avatar"><?php echo strtoupper(substr($user['name'], 0, 1)); ?></div>
-                        <div class="user-info">
-                            <div class="user-name"><?php echo htmlspecialchars($user['name']); ?></div>
-                            <div class="user-role"><?php echo htmlspecialchars($user['name']); ?></div>
-                        </div>
-                    </div>
-                </div>
-            </header>
 
             <!-- Page Content -->
             <div class="page-content">
@@ -205,9 +185,10 @@ $stmt->close();
                             <div style="display: flex; flex-direction: column; gap: 12px;">
                                 <?php foreach ($lowStockItems as $item): ?>
                                     <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg-color); border-radius: var(--radius);">
-                                        <img src="<?php echo $item['image_path'] ?: 'assets/placeholder.png'; ?>"
+                                        <img src="<?php echo $item['image_path'] ?: 'assets/placeholder.svg'; ?>"
                                              alt="<?php echo htmlspecialchars($item['name']); ?>"
-                                             style="width: 48px; height: 48px; border-radius: var(--radius); object-fit: cover;">
+                                             style="width: 48px; height: 48px; border-radius: var(--radius); object-fit: cover;"
+                                             onerror="this.onerror=null; this.src='assets/placeholder.svg'">
                                         <div style="flex: 1;">
                                             <div style="font-weight: 600; color: var(--text-primary);">
                                                 <?php echo htmlspecialchars($item['name']); ?>
