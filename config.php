@@ -118,17 +118,27 @@ function generateRandomString($length = 32) {
  * @return array ['success' => bool, 'path' => string, 'error' => string]
  */
 function handleFileUpload($file, $targetDir = UPLOAD_DIR) {
-    $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
     $maxSize = MAX_FILE_SIZE;
 
     // Check for upload errors
     if ($file['error'] !== UPLOAD_ERR_OK) {
-        return ['success' => false, 'path' => '', 'error' => 'File upload error occurred'];
+        $errorMessages = [
+            UPLOAD_ERR_INI_SIZE => 'File exceeds upload_max_filesize in php.ini',
+            UPLOAD_ERR_FORM_SIZE => 'File exceeds MAX_FILE_SIZE directive',
+            UPLOAD_ERR_PARTIAL => 'File was only partially uploaded',
+            UPLOAD_ERR_NO_FILE => 'No file was uploaded',
+            UPLOAD_ERR_NO_TMP_DIR => 'Missing temporary folder',
+            UPLOAD_ERR_CANT_WRITE => 'Failed to write file to disk',
+        ];
+        $errorMsg = $errorMessages[$file['error']] ?? 'Unknown upload error';
+        return ['success' => false, 'path' => '', 'error' => $errorMsg];
     }
 
-    // Validate file type
-    if (!in_array($file['type'], $allowedTypes)) {
-        return ['success' => false, 'path' => '', 'error' => 'Invalid file type. Only PNG, JPG, GIF allowed'];
+    // Validate file extension
+    $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($extension, $allowedExtensions)) {
+        return ['success' => false, 'path' => '', 'error' => 'Invalid file type. Only JPG, PNG, GIF, WebP allowed'];
     }
 
     // Validate file size
@@ -137,13 +147,19 @@ function handleFileUpload($file, $targetDir = UPLOAD_DIR) {
     }
 
     // Generate unique filename
-    $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
     $filename = uniqid() . '_' . time() . '.' . $extension;
     $targetPath = $targetDir . $filename;
 
-    // Ensure target directory exists
+    // Ensure target directory exists and is writable
     if (!is_dir($targetDir)) {
-        mkdir($targetDir, 0755, true);
+        if (!mkdir($targetDir, 0755, true)) {
+            return ['success' => false, 'path' => '', 'error' => 'Cannot create uploads directory'];
+        }
+    }
+
+    // Check if directory is writable
+    if (!is_writable($targetDir)) {
+        return ['success' => false, 'path' => '', 'error' => 'Uploads directory is not writable. Check permissions.'];
     }
 
     // Move uploaded file
@@ -151,7 +167,7 @@ function handleFileUpload($file, $targetDir = UPLOAD_DIR) {
         return ['success' => true, 'path' => 'uploads/' . $filename, 'error' => ''];
     }
 
-    return ['success' => false, 'path' => '', 'error' => 'Failed to save uploaded file'];
+    return ['success' => false, 'path' => '', 'error' => 'Failed to save uploaded file. Check directory permissions.'];
 }
 
 /**
