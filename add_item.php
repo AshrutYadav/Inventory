@@ -47,14 +47,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (empty($error)) {
             // Insert into database
             $stmt = $conn->prepare("INSERT INTO items (user_id, sku_id, name, description, image_path, location, category, buy_price, sell_price, current_stock, threshold) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            $stmt->bind_param("isssssddiii", $userId, $sku, $name, $description, $imagePath, $location, $category, $buyPrice, $sellPrice, $initialStock, $threshold);
+            $stmt->bind_param("issssssddii", $userId, $sku, $name, $description, $imagePath, $location, $category, $buyPrice, $sellPrice, $initialStock, $threshold);
 
             if ($stmt->execute()) {
                 $success = 'Item added successfully';
                 // Clear form
                 $_POST = array();
             } else {
-                $error = 'Failed to add item. Please try again.';
+                $error = 'Failed to add item: ' . $stmt->error;
             }
             $stmt->close();
         }
